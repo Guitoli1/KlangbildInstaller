@@ -54,6 +54,9 @@ jobs:
           - { repo: KlangbildChorus,     targets: "KlangbildChorus" }
           - { repo: KlangbildDoppler,    targets: "KlangbildDoppler" }
           - { repo: KlangbildGlut,       targets: "KlangbildGlut" }
+          - { repo: KlangbildSustain,    targets: "KlangbildSustain" }
+          - { repo: KlangbildAnschlag,   targets: "KlangbildAnschlag" }
+          - { repo: KlangbildDynamik,    targets: "KlangbildDynamik" }
     steps:
       - uses: actions/checkout@v4
         with:
