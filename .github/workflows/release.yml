@@ -51,6 +51,9 @@ jobs:
           - { repo: KlangbildSaal,       targets: "KlangbildSaal" }
           - { repo: KlangbildWah,        targets: "KlangbildWah" }
           - { repo: KlangbildFuzz,       targets: "KlangbildFuzz" }
+          - { repo: KlangbildChorus,     targets: "KlangbildChorus" }
+          - { repo: KlangbildDoppler,    targets: "KlangbildDoppler" }
+          - { repo: KlangbildGlut,       targets: "KlangbildGlut" }
     steps:
       - uses: actions/checkout@v4
         with:
