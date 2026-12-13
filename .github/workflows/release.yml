@@ -59,6 +59,7 @@ jobs:
           - { repo: KlangbildDynamik,    targets: "KlangbildDynamik" }
           - { repo: KlangbildPhaser,     targets: "KlangbildPhaser" }
           - { repo: KlangbildGate,       targets: "KlangbildGate" }
+          - { repo: KlangbildMaster,     targets: "KlangbildMaster" }
     steps:
       - uses: actions/checkout@v4
         with:
