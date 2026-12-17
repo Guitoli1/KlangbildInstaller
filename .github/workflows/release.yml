@@ -63,6 +63,9 @@ jobs:
           - { repo: KlangbildStimmer,    targets: "KlangbildStimmer" }
           - { repo: KlangbildAnalog,     targets: "KlangbildAnalog" }
           - { repo: KlangbildOktave,     targets: "KlangbildOktave" }
+          - { repo: KlangbildReiter,     targets: "KlangbildReiter" }
+          - { repo: KlangbildDucker,     targets: "KlangbildDucker" }
+          - { repo: KlangbildAnalyse,    targets: "KlangbildAnalyse" }
     steps:
       - uses: actions/checkout@v4
         with:

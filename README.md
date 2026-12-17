@@ -39,8 +39,8 @@ Weil das Paket nicht bei Apple registriert ist, blockiert macOS es beim ersten M
 | Klangbild Leslie | Klangbild Glut | |
 | Klangbild Wah | Klangbild Anschlag | |
 | Klangbild Fuzz | Klangbild Dynamik | |
-| Klangbild Chorus | | |
-| Klangbild Sustain | | |
+| Klangbild Chorus | Klangbild Reiter | Klangbild Analyse |
+| Klangbild Sustain | Klangbild Ducker | |
 | Klangbild Phaser | | |
 | Klangbild Gate | | |
 | Klangbild Stimmer | | |
