@@ -43,10 +43,13 @@ Weil das Paket nicht bei Apple registriert ist, blockiert macOS es beim ersten M
 | Klangbild Sustain | | |
 | Klangbild Phaser | | |
 | Klangbild Gate | | |
+| Klangbild Stimmer | | |
+| Klangbild Analog | | |
+| Klangbild Oktave | | |
 | | | **Klangbild Master** (alle Mastering-Module in einem) |
 
 Alle Plugins haben oben die Leiste **Meine Presets** (eigene Presets, auch zwischen Einzel-Plugin und Kanalzug-Modul).
-Alle Oberflächen lassen sich an der unteren rechten Ecke von 75 % bis 150 % skalieren.
+Alle Oberflächen lassen sich an der unteren rechten Ecke von 50 % bis 150 % skalieren (sie öffnen nie größer als der Bildschirm).
 
 Installiert wird in deinen Benutzer-Ordner:
 `~/Library/Audio/Plug-Ins/Components` (AU) und `~/Library/Audio/Plug-Ins/VST3`.
