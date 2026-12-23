@@ -66,6 +66,9 @@ jobs:
           - { repo: KlangbildReiter,     targets: "KlangbildReiter" }
           - { repo: KlangbildDucker,     targets: "KlangbildDucker" }
           - { repo: KlangbildAnalyse,    targets: "KlangbildAnalyse" }
+          - { repo: KlangbildHarmonie,    targets: "KlangbildHarmonie" }
+          - { repo: KlangbildAkustik,     targets: "KlangbildAkustik" }
+          - { repo: KlangbildSchwell,     targets: "KlangbildSchwell" }
     steps:
       - uses: actions/checkout@v4
         with:

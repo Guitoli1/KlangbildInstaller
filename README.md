@@ -46,6 +46,9 @@ Weil das Paket nicht bei Apple registriert ist, blockiert macOS es beim ersten M
 | Klangbild Stimmer | | |
 | Klangbild Analog | | |
 | Klangbild Oktave | | |
+| Klangbild Harmonie | | |
+| Klangbild Akustik | | |
+| Klangbild Schwell | | |
 | | | **Klangbild Master** (alle Mastering-Module in einem) |
 
 Alle Plugins haben oben die Leiste **Meine Presets** (eigene Presets, auch zwischen Einzel-Plugin und Kanalzug-Modul).
