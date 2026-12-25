@@ -31,7 +31,8 @@ jobs:
           - { repo: KlangbildKalibrator, targets: "KlangbildKalibrator" }
           - { repo: KlangbildBox,        targets: "KlangbildBox" }
           - { repo: KlangbildOpto,       targets: "KlangbildOpto" }
-          - { repo: KlangbildKanalzug,   targets: "KlangbildKanalzug KlangbildDrive" }
+          # app: Ziel, das zusätzlich als eigenständige App ausgeliefert wird (für die Bühne)
+          - { repo: KlangbildKanalzug,   targets: "KlangbildKanalzug KlangbildDrive", app: "KlangbildKanalzug" }
           - { repo: KlangbildBus,        targets: "KlangbildBus" }
           - { repo: KlangbildPlatte,     targets: "KlangbildPlatte" }
           - { repo: KlangbildBand,       targets: "KlangbildBand" }
@@ -69,6 +70,9 @@ jobs:
           - { repo: KlangbildHarmonie,    targets: "KlangbildHarmonie" }
           - { repo: KlangbildAkustik,     targets: "KlangbildAkustik" }
           - { repo: KlangbildSchwell,     targets: "KlangbildSchwell" }
+          - { repo: KlangbildSamt,        targets: "KlangbildSamt" }
+          - { repo: KlangbildChor,        targets: "KlangbildChor" }
+          - { repo: KlangbildOrgel,       targets: "KlangbildOrgel" }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,6 +89,7 @@ jobs:
         run: |
           T=""
           for t in ${{ matrix.targets }}; do T="$T --target ${t}_AU --target ${t}_VST3"; done
+          if [ -n "${{ matrix.app }}" ]; then T="$T --target ${{ matrix.app }}_Standalone"; fi
           cmake --build build --config Release --parallel 4 $T
 
       - name: Signieren und einsammeln
@@ -98,7 +103,17 @@ jobs:
               codesign --force --deep --sign - "$v"; ditto "$v" "payload/VST3/$(basename "$v")"
             done
           done
-          ls payload/Components payload/VST3
+          if [ -n "${{ matrix.app }}" ]; then
+            mkdir -p payload/Apps
+            SRC=$(ls -d build/${{ matrix.app }}_artefacts/Release/Standalone/*.app)
+            NAME="$(basename "$SRC" .app) Live"
+            ditto "$SRC" "payload/Apps/$NAME.app"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleName $NAME" "payload/Apps/$NAME.app/Contents/Info.plist"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $NAME" "payload/Apps/$NAME.app/Contents/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" "payload/Apps/$NAME.app/Contents/Info.plist"
+            codesign --force --deep --sign - "payload/Apps/$NAME.app"
+          fi
+          ls payload/*
 
       - uses: actions/upload-artifact@v4
         with:
@@ -120,7 +135,15 @@ jobs:
 
       - name: Prüfen (alle Audio Units registrieren sich bei macOS)
         run: |
-          ls payload/Components payload/VST3
+          ls payload/Components payload/VST3 payload/Apps
+          # Die Zwischenablage von GitHub verwirft Ausführrechte – ohne sie startet die App nicht
+          chmod +x payload/Apps/*/Contents/MacOS/* payload/Components/*/Contents/MacOS/* payload/VST3/*/Contents/MacOS/*
+          for a in payload/Apps/*.app; do
+            codesign --verify --deep --strict "$a" && echo "Signatur in Ordnung: $a"
+            "$a/Contents/MacOS/"* & PID=$!
+            sleep 12
+            if kill -0 $PID 2>/dev/null; then echo "Startprobe bestanden: $a"; kill $PID; else echo "::warning::$a beendet sich nach dem Start"; fi
+          done
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           ditto payload/Components ~/Library/Audio/Plug-Ins/Components
           killall -9 AudioComponentRegistrar || true
@@ -135,6 +158,7 @@ jobs:
           mkdir -p dist
           ( cd payload && ditto -c -k --sequesterRsrc . "$GITHUB_WORKSPACE/dist/Klangbild-Plugins.zip" )
           chmod +x pkg/scripts/postinstall
+          mkdir apps && mv payload/Apps/* apps/ && rmdir payload/Apps
           # Plugins immer an den Zielort legen (nicht an eine andere, zufällig gefundene Kopie "umziehen")
           pkgbuild --analyze --root payload comp.plist
           i=0
@@ -146,9 +170,14 @@ jobs:
           pkgbuild --root payload --component-plist comp.plist --install-location "/Library/Audio/Plug-Ins" \
                    --identifier de.klangbild.alle --version "$VERSION" \
                    --scripts pkg/scripts dist/klangbild-component.pkg
+          # Bühnen-App nach /Applications
+          pkgbuild --analyze --root apps apps.plist
+          plutil -replace "0.BundleIsRelocatable" -bool NO apps.plist
+          pkgbuild --root apps --component-plist apps.plist --install-location "/Applications" \
+                   --identifier de.klangbild.apps --version "$VERSION" dist/klangbild-apps.pkg
           productbuild --distribution pkg/distribution.xml --package-path dist \
                        --version "$VERSION" dist/Klangbild-Installer.pkg
-          rm dist/klangbild-component.pkg
+          rm dist/klangbild-component.pkg dist/klangbild-apps.pkg
           ls -la dist
 
       - name: Release veröffentlichen

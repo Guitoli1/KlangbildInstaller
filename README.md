@@ -41,21 +41,26 @@ Weil das Paket nicht bei Apple registriert ist, blockiert macOS es beim ersten M
 | Klangbild Fuzz | Klangbild Dynamik | |
 | Klangbild Chorus | Klangbild Reiter | Klangbild Analyse |
 | Klangbild Sustain | Klangbild Ducker | |
-| Klangbild Phaser | | |
-| Klangbild Gate | | |
+| Klangbild Phaser | Klangbild Samt | |
+| Klangbild Gate | Klangbild Chor | |
 | Klangbild Stimmer | | |
 | Klangbild Analog | | |
 | Klangbild Oktave | | |
 | Klangbild Harmonie | | |
 | Klangbild Akustik | | |
 | Klangbild Schwell | | |
+| **Klangbild Orgel** (Instrument) | | |
 | | | **Klangbild Master** (alle Mastering-Module in einem) |
+
+**Für die Bühne:** Das Programm **Klangbild Kanalzug Live** (Ordner Programme) ist der Kanalzug ohne Logic, mit acht Szenen
+für den MIDI-Fußschalter. Beim ersten Start unter *Options → Audio/MIDI Settings* das Audio-Interface wählen, den Fußschalter anhaken
+und *Mute audio input* ausschalten.
 
 Alle Plugins haben oben die Leiste **Meine Presets** (eigene Presets, auch zwischen Einzel-Plugin und Kanalzug-Modul).
 Alle Oberflächen lassen sich an der unteren rechten Ecke von 50 % bis 150 % skalieren (sie öffnen nie größer als der Bildschirm).
 
 Installiert wird in deinen Benutzer-Ordner:
-`~/Library/Audio/Plug-Ins/Components` (AU) und `~/Library/Audio/Plug-Ins/VST3`.
+`~/Library/Audio/Plug-Ins/Components` (AU) und `~/Library/Audio/Plug-Ins/VST3`. Das Live-Programm liegt in `/Applications` (oder `~/Applications`).
 
 ## Neue Version bauen
 

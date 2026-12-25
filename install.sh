@@ -37,9 +37,26 @@ for src in "$TMP/payload/VST3/"*.vst3; do
     xattr -dr com.apple.quarantine "$VST3_DIR/$name" 2>/dev/null || true
 done
 
+# Bühnen-App: „Klangbild Kanalzug Live“
+apps=0
+if [ -d "$TMP/payload/Apps" ]; then
+    APP_DIR="/Applications"
+    [ -w "$APP_DIR" ] || APP_DIR="$HOME/Applications"
+    mkdir -p "$APP_DIR"
+    for src in "$TMP/payload/Apps/"*.app; do
+        name="$(basename "$src")"
+        rm -rf "$APP_DIR/$name"
+        ditto "$src" "$APP_DIR/$name"
+        xattr -dr com.apple.quarantine "$APP_DIR/$name" 2>/dev/null || true
+        echo "   ✓ $name (Programm, liegt in $APP_DIR)"
+        apps=$((apps + 1))
+    done
+fi
+
 # macOS die neuen Audio Units sofort bekannt machen
 killall -9 AudioComponentRegistrar 2>/dev/null || true
 
 echo
 echo "✅ Fertig: $count Klangbild-Plugins installiert (Audio Unit + VST3)."
+[ "$apps" -gt 0 ] && echo "   Für die Bühne: „Klangbild Kanalzug Live“ im Ordner Programme."
 echo "   Logic Pro (neu) starten → Audio Units → Klangbild."

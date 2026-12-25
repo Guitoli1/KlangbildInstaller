@@ -6,6 +6,8 @@
 ~/Library/Audio/Plug-Ins/Components
 ~/Library/Audio/Plug-Ins/VST3
 
+Dazu kommt das Programm „Klangbild Kanalzug Live“ für die Bühne (in ~/Applications).
+
 Vorhandene Klangbild-Plugins werden durch die neuen Versionen ersetzt. Logic Pro bitte vorher beenden.]]></welcome>
     <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/>
     <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
@@ -14,6 +16,8 @@ Vorhandene Klangbild-Plugins werden durch die neuen Versionen ersetzt. Logic Pro
     </choices-outline>
     <choice id="alle" title="Klangbild Plugins">
         <pkg-ref id="de.klangbild.alle"/>
+        <pkg-ref id="de.klangbild.apps"/>
     </choice>
     <pkg-ref id="de.klangbild.alle">klangbild-component.pkg</pkg-ref>
+    <pkg-ref id="de.klangbild.apps">klangbild-apps.pkg</pkg-ref>
 </installer-gui-script>
