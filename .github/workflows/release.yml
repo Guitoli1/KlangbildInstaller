@@ -30,6 +30,7 @@ jobs:
           - { repo: KlangbildDuo,        targets: "KlangbildDuo" }
           - { repo: KlangbildKalibrator, targets: "KlangbildKalibrator" }
           - { repo: KlangbildBox,        targets: "KlangbildBox" }
+          - { repo: KlangbildAtlas,      targets: "KlangbildAtlas" }
           - { repo: KlangbildOpto,       targets: "KlangbildOpto" }
           # app: Ziel, das zusätzlich als eigenständige App ausgeliefert wird (für die Bühne)
           - { repo: KlangbildKanalzug,   targets: "KlangbildKanalzug KlangbildDrive", app: "KlangbildKanalzug" }
