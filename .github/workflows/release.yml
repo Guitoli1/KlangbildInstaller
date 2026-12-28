@@ -161,6 +161,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Hat inzwischen ein anderer Lauf veröffentlicht, würde dieser hier Älteres nach vorn bringen
+          LATEST=$(gh release view --json tagName --jq .tagName)
+          test "$LATEST" = "${{ needs.plan.outputs.base }}" || { echo "::error::Überholt: inzwischen gibt es $LATEST"; exit 1; }
           mkdir -p payload/Components payload/VST3 payload/Apps
           TOTAL=$(jq length plugins.json)
           if [ "${{ needs.plan.outputs.count }}" != "$TOTAL" ]; then

@@ -24,7 +24,10 @@ jobs:
           ECHT=$(jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or (.conclusion == "cancelled" and (.steps | length) > 0))] | length' jobs.json)
           OHNE=$(jq '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length' jobs.json)
           echo "Echte Fehler: $ECHT, ohne Rechner abgebrochen: $OHNE"
-          if [ "$ECHT" = 0 ] && [ "$OHNE" -gt 0 ]; then
+          # Gibt es schon einen neueren Lauf, enthält der alles von diesem hier: nicht wiederbeleben
+          NEUER=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?per_page=10" | jq --argjson r "$RUN" '[.workflow_runs[] | select(.id > $r and .conclusion != "cancelled")] | length')
+          echo "Neuere Läufe: $NEUER"
+          if [ "$ECHT" = 0 ] && [ "$OHNE" -gt 0 ] && [ "$NEUER" = 0 ]; then
             sleep 120
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/rerun-failed-jobs"
             echo "Neu gestartet" >> "$GITHUB_STEP_SUMMARY"
