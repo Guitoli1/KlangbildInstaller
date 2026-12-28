@@ -117,6 +117,23 @@ jobs:
           fi
           ls payload/*
 
+      # Apples offizieller AU-Test (derselbe, den Logic Pro beim Scannen macht)
+      - name: AU-Validierung (auval)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          for c in payload/Components/*.component; do ditto "$c" ~/Library/Audio/Plug-Ins/Components/"$(basename "$c")"; done
+          killall -9 AudioComponentRegistrar || true
+          sleep 4
+          for c in payload/Components/*.component; do
+            P="$c/Contents/Info.plist"
+            T=$(/usr/libexec/PlistBuddy -c "Print :AudioComponents:0:type" "$P")
+            S=$(/usr/libexec/PlistBuddy -c "Print :AudioComponents:0:subtype" "$P")
+            M=$(/usr/libexec/PlistBuddy -c "Print :AudioComponents:0:manufacturer" "$P")
+            echo "== $(basename "$c"): $T $S $M"
+            auval -v "$T" "$S" "$M" > auval.txt 2>&1 || { sleep 5; auval -v "$T" "$S" "$M" > auval.txt 2>&1 || { tail -40 auval.txt; exit 1; }; }
+            grep "AU VALIDATION SUCCEEDED" auval.txt
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: plugin-${{ matrix.repo }}
