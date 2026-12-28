@@ -1,0 +1,31 @@
+name: Bei fehlendem Mac neu starten
+
+# GitHub bricht Mac-Aufträge ab, wenn 15 Minuten lang kein Rechner frei ist.
+# Dieser Wächter startet genau solche Aufträge neu. Echte Fehler (beim Bauen oder Prüfen) lässt er in Ruhe.
+
+on:
+  workflow_run:
+    workflows: ["Alle Plugins bauen und veröffentlichen"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  neustart:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 15
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" > jobs.json
+          ECHT=$(jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or (.conclusion == "cancelled" and (.steps | length) > 0))] | length' jobs.json)
+          OHNE=$(jq '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length' jobs.json)
+          echo "Echte Fehler: $ECHT, ohne Rechner abgebrochen: $OHNE"
+          if [ "$ECHT" = 0 ] && [ "$OHNE" -gt 0 ]; then
+            sleep 120
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/rerun-failed-jobs"
+            echo "Neu gestartet" >> "$GITHUB_STEP_SUMMARY"
+          fi
