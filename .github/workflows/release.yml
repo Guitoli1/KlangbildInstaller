@@ -1,84 +1,84 @@
 name: Alle Plugins bauen und veröffentlichen
 
-# Baut alle Klangbild-Plugins frisch aus ihren Repos (Universal: Apple Silicon + Intel),
-# signiert sie ad-hoc und veröffentlicht ein Release mit
+# Baut die Klangbild-Plugins aus ihren Repos (Universal: Apple Silicon + Intel), signiert sie ad-hoc
+# und veröffentlicht ein Release mit
 #   - Klangbild-Plugins.zip      (für install.sh, Installation per Terminal-Befehl)
 #   - Klangbild-Installer.pkg    (zum Doppelklicken)
+#   - stand.json                 (welcher Stand jedes Repos enthalten ist)
+# Gebaut wird nur, was sich seit dem letzten Release geändert hat; der Rest kommt fertig aus dessen Zip.
+# Welche Plugins es gibt, steht in plugins.json.
 # Neu starten: Tab "Actions" → "Alle Plugins bauen und veröffentlichen" → "Run workflow"
 
 on:
   workflow_dispatch:
+    inputs:
+      alles:
+        description: "Alle Plugins neu bauen, auch unveränderte"
+        type: boolean
+        default: false
   push:
     branches: [main]
-    paths: [".github/workflows/release.yml", "pkg/**"]
+    paths: [".github/workflows/release.yml", "plugins.json", "pkg/**"]
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+
 jobs:
+  plan:
+    name: "Was hat sich geändert?"
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      base: ${{ steps.plan.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLES: ${{ inputs.alles }}
+        run: |
+          BASE=$(gh release view --json tagName --jq .tagName || true)
+          echo '{}' > alt.json
+          if [ "$ALLES" != "true" ] && [ -n "$BASE" ]; then
+            # Das Release v2026.12.28.32 entstand noch ohne stand.json, sein Stand liegt deshalb im Repo
+            gh release download "$BASE" --pattern stand.json --output alt.json --clobber || cp "pkg/stand-$BASE.json" alt.json || echo '{}' > alt.json
+          fi
+          echo '{}' > stand.json
+          for r in $(jq -r '.[].repo' plugins.json); do
+            SHA=$(git ls-remote "https://github.com/Guitoli1/$r.git" refs/heads/main | cut -f1)
+            test -n "$SHA" || { echo "::error::$r nicht gefunden"; exit 1; }
+            jq --arg r "$r" --arg s "$SHA" '.[$r]=$s' stand.json > t && mv t stand.json
+          done
+          jq -c --slurpfile n stand.json --slurpfile a alt.json \
+            '[.[] | . + {sha: $n[0][.repo], app: (.app // "")} | select(.sha != ($a[0][.repo] // ""))]' plugins.json > neu.json
+          echo "count=$(jq length neu.json)" >> "$GITHUB_OUTPUT"
+          echo "matrix={\"include\":$(cat neu.json)}" >> "$GITHUB_OUTPUT"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "Neu zu bauen: $(jq -r '[.[].repo] | join(", ")' neu.json)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stand
+          path: stand.json
+
   build:
     name: "${{ matrix.repo }}"
+    needs: plan
+    if: needs.plan.outputs.count != '0'
     runs-on: macos-15
     timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 5
-      matrix:
-        include:
-          - { repo: KlangbildEQ,         targets: "KlangbildEQ" }
-          - { repo: KlangbildRaum,       targets: "KlangbildRaum" }
-          - { repo: KlangbildDuo,        targets: "KlangbildDuo" }
-          - { repo: KlangbildKalibrator, targets: "KlangbildKalibrator" }
-          - { repo: KlangbildBox,        targets: "KlangbildBox" }
-          - { repo: KlangbildKompass,    targets: "KlangbildKompass" }
-          - { repo: KlangbildAtlas,      targets: "KlangbildAtlas" }
-          - { repo: KlangbildOpto,       targets: "KlangbildOpto" }
-          # app: Ziel, das zusätzlich als eigenständige App ausgeliefert wird (für die Bühne)
-          - { repo: KlangbildKanalzug,   targets: "KlangbildKanalzug KlangbildDrive", app: "KlangbildKanalzug" }
-          - { repo: KlangbildBus,        targets: "KlangbildBus" }
-          - { repo: KlangbildPlatte,     targets: "KlangbildPlatte" }
-          - { repo: KlangbildBand,       targets: "KlangbildBand" }
-          - { repo: KlangbildLimit,      targets: "KlangbildLimit" }
-          - { repo: KlangbildLautheit,   targets: "KlangbildLautheit" }
-          - { repo: KlangbildPult,       targets: "KlangbildPult" }
-          - { repo: KlangbildTrio,       targets: "KlangbildTrio" }
-          - { repo: KlangbildWeite,      targets: "KlangbildWeite" }
-          - { repo: KlangbildReferenz,   targets: "KlangbildReferenz" }
-          - { repo: KlangbildDrums,      targets: "KlangbildDrums" }
-          - { repo: KlangbildBass,       targets: "KlangbildBass" }
-          - { repo: KlangbildVibe,       targets: "KlangbildVibe" }
-          - { repo: KlangbildFeder,      targets: "KlangbildFeder" }
-          - { repo: KlangbildStimme,     targets: "KlangbildStimme" }
-          - { repo: KlangbildEcho,       targets: "KlangbildEcho" }
-          - { repo: KlangbildLeslie,     targets: "KlangbildLeslie" }
-          - { repo: KlangbildSaal,       targets: "KlangbildSaal" }
-          - { repo: KlangbildWah,        targets: "KlangbildWah" }
-          - { repo: KlangbildFuzz,       targets: "KlangbildFuzz" }
-          - { repo: KlangbildChorus,     targets: "KlangbildChorus" }
-          - { repo: KlangbildDoppler,    targets: "KlangbildDoppler" }
-          - { repo: KlangbildGlut,       targets: "KlangbildGlut" }
-          - { repo: KlangbildSustain,    targets: "KlangbildSustain" }
-          - { repo: KlangbildAnschlag,   targets: "KlangbildAnschlag" }
-          - { repo: KlangbildDynamik,    targets: "KlangbildDynamik" }
-          - { repo: KlangbildPhaser,     targets: "KlangbildPhaser" }
-          - { repo: KlangbildGate,       targets: "KlangbildGate" }
-          - { repo: KlangbildMaster,     targets: "KlangbildMaster" }
-          - { repo: KlangbildStimmer,    targets: "KlangbildStimmer" }
-          - { repo: KlangbildAnalog,     targets: "KlangbildAnalog" }
-          - { repo: KlangbildOktave,     targets: "KlangbildOktave" }
-          - { repo: KlangbildReiter,     targets: "KlangbildReiter" }
-          - { repo: KlangbildDucker,     targets: "KlangbildDucker" }
-          - { repo: KlangbildAnalyse,    targets: "KlangbildAnalyse" }
-          - { repo: KlangbildHarmonie,    targets: "KlangbildHarmonie" }
-          - { repo: KlangbildAkustik,     targets: "KlangbildAkustik" }
-          - { repo: KlangbildSchwell,     targets: "KlangbildSchwell" }
-          - { repo: KlangbildSamt,        targets: "KlangbildSamt" }
-          - { repo: KlangbildChor,        targets: "KlangbildChor" }
-          - { repo: KlangbildOrgel,       targets: "KlangbildOrgel" }
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
           repository: Guitoli1/${{ matrix.repo }}
+          ref: ${{ matrix.sha }}
           path: src
 
       - name: Konfigurieren
@@ -123,7 +123,7 @@ jobs:
           path: payload/
 
   package:
-    needs: build
+    needs: [plan, build]
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -133,13 +133,38 @@ jobs:
         with:
           pattern: plugin-*
           merge-multiple: true
-          path: payload
+          path: neu
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: stand
+          path: .
+
+      - name: Unveränderte Plugins aus dem letzten Release übernehmen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p payload/Components payload/VST3 payload/Apps
+          TOTAL=$(jq length plugins.json)
+          if [ "${{ needs.plan.outputs.count }}" != "$TOTAL" ]; then
+            gh release download "${{ needs.plan.outputs.base }}" --pattern Klangbild-Plugins.zip --output alt.zip
+            ditto -x -k alt.zip payload
+          fi
+          # Die Zwischenablage von GitHub verwirft Ausführrechte – ohne sie startet die App nicht
+          chmod +x neu/*/*/Contents/MacOS/*
+          for b in neu/*/*; do
+            rm -rf "payload/${b#neu/}"; ditto "$b" "payload/${b#neu/}"; echo "neu: $(basename "$b")"
+          done
+          WANT=$(jq '[.[].targets | split(" ") | length] | add' plugins.json)
+          for d in Components VST3; do
+            HAVE=$(ls payload/$d | wc -l | tr -d ' ')
+            echo "$d: $HAVE von $WANT"
+            test "$HAVE" = "$WANT"
+          done
 
       - name: Prüfen (alle Audio Units registrieren sich bei macOS)
         run: |
           ls payload/Components payload/VST3 payload/Apps
-          # Die Zwischenablage von GitHub verwirft Ausführrechte – ohne sie startet die App nicht
-          chmod +x payload/Apps/*/Contents/MacOS/* payload/Components/*/Contents/MacOS/* payload/VST3/*/Contents/MacOS/*
           for a in payload/Apps/*.app; do
             codesign --verify --deep --strict "$a" && echo "Signatur in Ordnung: $a"
             "$a/Contents/MacOS/"* & PID=$!
@@ -187,7 +212,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo "Alle Klangbild-Plugins (AU + VST3, Universal: Apple Silicon + Intel), frisch gebaut am $(date +%d.%m.%Y)."
+            echo "Alle Klangbild-Plugins (AU + VST3, Universal: Apple Silicon + Intel), Stand $(date +%d.%m.%Y)."
             echo
             echo "**Installation per Terminal (empfohlen):**"
             echo '```'
@@ -196,5 +221,5 @@ jobs:
             echo
             echo "**Oder:** Klangbild-Installer.pkg laden und öffnen (beim ersten Mal: Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“)."
           } > notes.md
-          gh release create "v$VERSION" dist/Klangbild-Plugins.zip dist/Klangbild-Installer.pkg \
+          gh release create "v$VERSION" dist/Klangbild-Plugins.zip dist/Klangbild-Installer.pkg stand.json \
             --title "Klangbild Plugins $VERSION" --notes-file notes.md --latest

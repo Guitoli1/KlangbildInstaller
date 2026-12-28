@@ -67,7 +67,9 @@ Installiert wird in deinen Benutzer-Ordner:
 ## Neue Version bauen
 
 Tab **Actions** → **Alle Plugins bauen und veröffentlichen** → **Run workflow**.
-Alle Plugins werden frisch aus ihren Repos gebaut (ca. 25 Minuten) und als neues Release veröffentlicht.
+Gebaut werden nur die Plugins, deren Repo sich seit dem letzten Release geändert hat; alle anderen kommen fertig aus dem letzten Release.
+Wer das Häkchen **Alle Plugins neu bauen** setzt, bekommt alles frisch gebaut (dauert deutlich länger).
+Welche Plugins dabei sind, steht in `plugins.json`.
 
 ## Deinstallieren
 
