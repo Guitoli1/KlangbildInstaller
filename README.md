@@ -51,6 +51,7 @@ Weil das Paket nicht bei Apple registriert ist, blockiert macOS es beim ersten M
 | Klangbild Schwell | | |
 | Klangbild Atlas | | |
 | Klangbild Kompass | | |
+| Klangbild Lupe | | |
 | **Klangbild Orgel** (Instrument) | | |
 | | | **Klangbild Master** (alle Mastering-Module in einem) |
 

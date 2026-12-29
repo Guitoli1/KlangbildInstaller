@@ -5,6 +5,7 @@
   {"repo": "KlangbildKalibrator", "targets": "KlangbildKalibrator"},
   {"repo": "KlangbildBox", "targets": "KlangbildBox"},
   {"repo": "KlangbildKompass", "targets": "KlangbildKompass"},
+  {"repo": "KlangbildLupe", "targets": "KlangbildLupe"},
   {"repo": "KlangbildAtlas", "targets": "KlangbildAtlas"},
   {"repo": "KlangbildOpto", "targets": "KlangbildOpto"},
   {"repo": "KlangbildKanalzug", "targets": "KlangbildKanalzug KlangbildDrive", "app": "KlangbildKanalzug"},
