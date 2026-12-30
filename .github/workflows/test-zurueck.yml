@@ -1,0 +1,27 @@
+name: Test zurueck
+on:
+  push:
+    branches: [test-zurueck]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      LANG: de_DE.UTF-8
+      LC_ALL: de_DE.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          /bin/bash --version | head -1
+          stand() { P=~/Library/Audio/Plug-Ins/Components; echo "STAND $1: gemerkt=$(cat ~/Library/Application\ Support/Klangbild/Version.txt 2>/dev/null) Oktave=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$P/Klangbild Oktave.component/Contents/Info.plist") AU=$(ls "$P" | wc -l | tr -d ' ')"; }
+          lauf() { cat install.sh | /bin/bash -s "$@" > l.txt 2>/dev/null || echo "ENDE $?"; grep -v '^ *✓' l.txt; }
+          lauf; stand neu; test "$(cat ~/Library/Application\ Support/Klangbild/Version.txt)" = v2026.12.30.46
+          lauf zurueck; stand zurueck1
+          killall -9 AudioComponentRegistrar || true; sleep 5; echo "AUs nach zurueck: $(auval -a | grep -ic klbd)"
+          auval -v $(/usr/libexec/PlistBuddy -c 'Print :AudioComponents:0:type' ~/Library/Audio/Plug-Ins/Components/Klangbild\ Oktave.component/Contents/Info.plist) $(/usr/libexec/PlistBuddy -c 'Print :AudioComponents:0:subtype' ~/Library/Audio/Plug-Ins/Components/Klangbild\ Oktave.component/Contents/Info.plist) $(/usr/libexec/PlistBuddy -c 'Print :AudioComponents:0:manufacturer' ~/Library/Audio/Plug-Ins/Components/Klangbild\ Oktave.component/Contents/Info.plist) | grep "VALIDATION SUCCEEDED"
+          lauf zurueck; stand zurueck2
+          lauf v2026.12.25.30; stand alt
+          lauf quatsch; lauf; stand wiederneu
+          ls -d "$TMPDIR"tmp.* 2>/dev/null | wc -l
