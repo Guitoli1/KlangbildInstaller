@@ -239,6 +239,11 @@ jobs:
             echo 'curl -fsSL https://raw.githubusercontent.com/Guitoli1/KlangbildInstaller/main/install.sh | bash'
             echo '```'
             echo
+            echo "**Eine Version zurück**, falls ein Update Ärger macht:"
+            echo '```'
+            echo 'curl -fsSL https://raw.githubusercontent.com/Guitoli1/KlangbildInstaller/main/install.sh | bash -s zurueck'
+            echo '```'
+            echo
             echo "**Oder:** Klangbild-Installer.pkg laden und öffnen (beim ersten Mal: Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“)."
           } > notes.md
           gh release create "v$VERSION" dist/Klangbild-Plugins.zip dist/Klangbild-Installer.pkg stand.json \

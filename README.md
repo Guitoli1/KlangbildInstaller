@@ -16,6 +16,16 @@ kein `xattr`, keine Einzel-Downloads. Danach Logic Pro (neu) starten.
 
 **Aktualisieren:** einfach denselben Befehl noch einmal ausführen.
 
+**Eine Version zurück**, falls ein Update Ärger macht: derselbe Befehl mit `zurueck` am Ende.
+
+```
+curl -fsSL https://raw.githubusercontent.com/Guitoli1/KlangbildInstaller/main/install.sh | bash -s zurueck
+```
+
+Noch einmal ausgeführt, geht es eine weitere Version zurück. Statt `zurueck` geht auch eine bestimmte Version, zum Beispiel
+`v2026.12.29.44` (alle stehen unter **Releases**). Eigene Presets, Sterne und Notizen bleiben erhalten. Plugins, die es in der
+älteren Version noch nicht gab, bleiben, wie sie sind. Der normale Befehl ohne Zusatz bringt dich wieder auf die neueste Version.
+
 ## Alternative: Installer-Paket zum Doppelklicken
 
 Unter **Releases** (rechts) `Klangbild-Installer.pkg` laden und öffnen.
