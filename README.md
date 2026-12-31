@@ -54,6 +54,7 @@ Weil das Paket nicht bei Apple registriert ist, blockiert macOS es beim ersten M
 | Klangbild Phaser | Klangbild Samt | |
 | Klangbild Gate | Klangbild Chor | |
 | Klangbild Stimmer | | |
+| Klangbild Takt | | |
 | Klangbild Analog | | |
 | Klangbild Oktave | | |
 | Klangbild Harmonie | | |

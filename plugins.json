@@ -48,5 +48,6 @@
   {"repo": "KlangbildSchwell", "targets": "KlangbildSchwell"},
   {"repo": "KlangbildSamt", "targets": "KlangbildSamt"},
   {"repo": "KlangbildChor", "targets": "KlangbildChor"},
-  {"repo": "KlangbildOrgel", "targets": "KlangbildOrgel"}
+  {"repo": "KlangbildOrgel", "targets": "KlangbildOrgel"},
+  {"repo": "KlangbildTakt", "targets": "KlangbildTakt"}
 ]
